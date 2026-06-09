@@ -1,0 +1,537 @@
+# Accounting Foundation v1.4
+
+## Purpose
+
+Accounting is the financial system of record for the Mitch Foth Farms software ecosystem.
+
+Accounting must be fully functional as a standalone application. No external module may be required for journal entries, financial statements, reconciliations, reporting, account maintenance, or period closing.
+
+Integrated modules may enhance Accounting but must never be required for Accounting to function.
+
+---
+
+# Core Principles
+
+## Accounting Ownership
+
+Accounting owns:
+
+* Chart of Accounts
+* Journal Entries
+* Journal Entry Lines
+* Fiscal Years
+* Accounting Periods
+* Bank Accounts
+* Credit Card Accounts
+* Financial Statements
+* Financial Reporting
+* Reconciliations
+* Audit History
+
+Accounting owns posted financial results.
+
+Operational modules own operational facts.
+
+Examples:
+
+* AgriAsset Pro owns asset calculations and depreciation calculations.
+* AgriPay owns payroll administration and payroll calculations.
+* Grain Marketing owns contracts, settlements, and delivery records.
+* CropPro-FSA owns crop, acreage, and FSA records.
+* RecTrak owns statement reconciliation workflows.
+
+---
+
+## Accounting Independence Principle
+
+Accounting must function independently of all other modules.
+
+Users must be able to:
+
+* Create journal entries
+* Manage accounts
+* Reconcile accounts
+* Produce financial statements
+* Close periods
+* Maintain audit history
+
+without requiring any external application.
+
+---
+
+# Posted Entry Correction Rules
+
+Posted, unreconciled journal entries may be edited by authorized users.
+
+Authorized users:
+
+* Admin
+* Bookkeeper
+
+All edits to posted journal entries must be captured in the Audit Log.
+
+Audit records must preserve:
+
+* Original Value
+* New Value
+* User
+* Timestamp
+* Reason for Change
+
+Reconciled, Closed, and Locked records follow additional controls defined elsewhere in this document.
+
+---
+
+# Period Status Rules
+
+## Pending
+
+### Meaning
+
+Waiting on an external event.
+
+Examples:
+
+* Waiting on payment
+* Waiting on bank statement
+* Waiting on approval
+* Waiting on customer response
+
+### Allowed Actions
+
+* Full editing
+
+---
+
+## Open
+
+### Meaning
+
+Record exists and is actively being worked.
+
+Examples:
+
+* Invoice drafted
+* Bill entered but not paid
+* Asset being created
+* Loan being established
+
+### Allowed Actions
+
+* Full editing
+
+---
+
+## Review
+
+### Meaning
+
+Work is complete but requires user validation before proceeding.
+
+Examples:
+
+* Imported bank transactions
+* Proposed payroll journal entries
+* Proposed depreciation entries
+* Imported statements requiring categorization
+
+### Allowed Actions
+
+* Full editing
+* Approval
+* Rejection
+
+Records in Review status are not considered finalized and do not create locked accounting activity until approved.
+
+---
+
+## Closed
+
+### Meaning
+
+Record is complete and accepted.
+
+Examples:
+
+* Bank reconciliation completed
+* Payroll run finalized
+* Loan payment reviewed
+
+### Allowed Actions
+
+* View
+* Print
+* Reporting
+* Reopen (with permission)
+
+Closed records may be reopened by:
+
+* Admin
+* Bookkeeper
+* CPA
+
+Normal users may not edit Closed records unless they are reopened.
+
+---
+
+## Locked
+
+### Meaning
+
+System-level protection used for finalized accounting records.
+
+Examples:
+
+* Closed tax year
+* CPA finalized books
+* Reconciled accounting periods after close
+
+### Allowed Actions
+
+None
+
+Locked records may only be unlocked by an Admin.
+
+Unlocking requires:
+
+* User
+* Timestamp
+* Reason
+
+All unlock activity must be recorded in the Audit Log.
+
+---
+
+# Proposed Entry Workflow
+
+Operational modules may create Proposed Entries.
+
+Examples:
+
+* Depreciation
+* Payroll
+* Asset purchases
+* Asset disposals
+* Grain settlements
+* Statement reconciliations
+
+Proposed Entries do not affect financial statements.
+
+They become Accounting activity only after approval and posting.
+
+---
+
+## Proposed Entry Statuses
+
+* Draft
+* Pending Review
+* Approved
+* Rejected
+* Posted
+* Void
+
+---
+
+## Rejected Proposed Entries
+
+Rejected Proposed Entries must be retained.
+
+Rejected entries:
+
+* Do not affect financial statements
+* Do not become Journal Entries
+* Remain available for history and troubleshooting
+
+---
+
+# Duplicate Posting Prevention
+
+The system should attempt to identify potential duplicates.
+
+Warnings should be generated when transactions contain similar:
+
+* Amounts
+* Dates
+* Parties
+* Source References
+
+The system should also:
+
+* Match imported bank and credit card activity to existing journal entries
+* Prevent posting the same source record twice
+* Require source references on module-generated entries
+
+Warnings do not prevent posting.
+
+Users may override duplicate warnings when appropriate.
+
+---
+
+# Reconciliation Ownership
+
+## Accounting
+
+Accounting owns:
+
+* Bank Reconciliation
+* Credit Card Reconciliation
+* Loan Statement Reconciliation
+
+---
+
+## RecTrak
+
+RecTrak owns:
+
+* Vendor Statement Reconciliation
+
+RecTrak assists Accounting by helping users reconcile statement activity and categorize transactions efficiently.
+
+---
+
+## Shared Ownership
+
+### Grain Settlement Reconciliation
+
+Grain Marketing owns:
+
+* Settlement details
+* Contract quantities
+* Delivery records
+
+Accounting owns:
+
+* Financial impact
+* Revenue recognition
+* Financial reporting
+
+---
+
+# Suspense and Uncategorized Transactions
+
+Transactions may not remain uncategorized at month-end or year-end.
+
+Users must assign transactions to an appropriate account before closing.
+
+---
+
+## Month-End Rules
+
+Reconciliation may not be completed while suspense items remain unresolved.
+
+Users receive warnings regarding uncategorized activity.
+
+Admin users may force balancing adjustments only when:
+
+* Difference is less than $1.00
+
+This allowance exists for legitimate rounding and fraction-of-cent differences.
+
+---
+
+## Year-End Rules
+
+Books may not be closed with unresolved suspense transactions.
+
+Forced closing is not permitted when suspense transactions remain.
+
+Users must:
+
+* Assign a proper account
+* Resolve the transaction
+
+before year-end close.
+
+---
+
+## Suspense Resolution
+
+Suspense items are resolved when:
+
+* User assigns the correct account
+
+---
+
+# Payroll Boundary Rules
+
+Accounting receives payroll results.
+
+Accounting does not perform payroll administration.
+
+---
+
+## Accounting Stores
+
+* Payroll Journal Entries
+* Payroll Run Totals
+* Employer Tax Liability Totals
+* Payroll Deposit Confirmations
+
+---
+
+## AgriPay Stores
+
+* Employee-Level Payroll Detail
+* Employee Deductions
+* W-4 Information
+* I-9 Information
+* SSN Information
+* Filing Status
+* H-2A Status
+* Employee Documents
+
+---
+
+# Required Accounting Foundation Records
+
+The Accounting Foundation must explicitly define:
+
+* Proposed Entry
+* Proposed Entry Line
+* Approval History
+* Source Reference
+* Fiscal Year
+* Accounting Period
+* Bank Statement
+* Bank Statement Line
+* Credit Card Statement
+* Credit Card Statement Line
+* Reconciliation
+* Reconciliation Item
+* Suspense / Review Queue Item
+* Account Mapping
+* Attachment
+* Audit Log
+* Loan Statement
+* Loan Payment Split
+* Opening Balance Entry
+
+---
+
+# Accounting v1 Practical Cut Line
+
+## Must Be Completed Before Accounting v1
+
+* Chart of Accounts
+* Journal Entries
+* Journal Entry Lines
+* Fiscal Year
+* Accounting Period
+* Bank Accounts
+* Reconciliation Workflow
+* Attachments
+* Audit Log
+* Proposed Entries
+* Source References
+* Account Mapping
+* Financial Statements
+
+---
+
+## May Be Deferred
+
+* Grain Marketing Integration
+* AgriPay Integration
+* AgriAsset Integration
+* AI Features
+* Automated Loan Amortization
+* Advanced Reporting
+* Forecasting
+* Cross-Application Synchronization
+
+---
+
+# User Roles
+
+## Admin
+
+System Administrator.
+
+Responsibilities:
+
+* Full system access
+* User management
+* Permission management
+* Unlocking Locked records
+* Final system authority
+
+---
+
+## Bookkeeper
+
+Responsible for bookkeeping and farm management activities.
+
+Examples include:
+
+* Statement imports
+* Transaction categorization
+* Reconciliation
+* Journal entries
+* Financial reporting
+* Payroll review
+* Grain settlement review
+* Revenue projections
+* FSA reporting support
+
+---
+
+## CPA
+
+Tax preparation and financial review.
+
+Access:
+
+* Financial statements
+* Financial reports
+
+General Ledger access may be granted by the Admin.
+
+---
+
+## Employee
+
+Employee self-service access only.
+
+Employees may view:
+
+* Their own information
+* Their own documentation
+* Their own payroll information
+
+Employees may not access:
+
+* Accounting
+* RecTrak
+* Grain Marketing
+* CropPro-FSA
+* AgriAsset Pro
+* Other employee records
+
+---
+
+## Read Only
+
+View-only access.
+
+Examples:
+
+* Financial institutions
+* Demonstrations
+* Consultants
+* Auditors
+
+Read Only users may not modify records.
+
+---
+
+# Final Principle
+
+The system may recommend.
+
+The system may calculate.
+
+The system may automate.
+
+The system may warn.
+
+The user remains the final authority.
